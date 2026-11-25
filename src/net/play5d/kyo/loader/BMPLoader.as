@@ -80,27 +80,27 @@ public class BMPLoader extends EventDispatcher {
     /** @private */
     private var bfoffBits:Number;
     /** @private */
-    private var biSize:int;
+    private var bitmapInfoSize:int;
     /** @private */
-    private var biWidth:int;
+    private var bitmapInfoWidth:int;
     /** @private */
-    private var biHeight:int;
+    private var bitmapInfoHeight:int;
     /** @private */
-    private var biPlanes:int;
+    private var bitmapInfoPlanes:int;
     /** @private */
-    private var biBitCount:int;
+    private var bitmapInfoBitCount:int;
     /** @private */
-    private var biCompression:int;
+    private var bitmapInfoCompression:int;
     /** @private */
-    private var biSizeImage:Number;
+    private var bitmapInfoSizeImage:Number;
     /** @private */
-    private var biXpelsPerMeter:Number;
+    private var bitmapInfoXpelsPerMeter:Number;
     /** @private */
-    private var biYPelsPerMeter:Number;
+    private var bitmapInfoYPelsPerMeter:Number;
     /** @private */
-    private var biClrUsed:int;
+    private var bitmapInfoClrUsed:int;
     /** @private */
-    private var biClrImportant:int;
+    private var bitmapInfoClrImportant:int;
     /** @private */
     private var arrayRGBQuad:Array;
     /** @private */
@@ -229,29 +229,29 @@ public class BMPLoader extends EventDispatcher {
         bfSize = readInt();
         readShort();
         readShort();
-        bfoffBits       = readInt();
-        biSize          = readInt();
-        biWidth         = readUint();
-        biHeight        = readUint();
-        biPlanes        = readShort();
-        biBitCount      = readShort();
-        biCompression   = readInt();
-        biSizeImage     = readInt();
-        biXpelsPerMeter = readInt();
-        biYPelsPerMeter = readInt();
-        biClrUsed       = readInt();
-        biClrImportant  = readInt();
+        bfoffBits               = readInt();
+        bitmapInfoSize          = readInt();
+        bitmapInfoWidth         = readUint();
+        bitmapInfoHeight        = readUint();
+        bitmapInfoPlanes        = readShort();
+        bitmapInfoBitCount      = readShort();
+        bitmapInfoCompression   = readInt();
+        bitmapInfoSizeImage     = readInt();
+        bitmapInfoXpelsPerMeter = readInt();
+        bitmapInfoYPelsPerMeter = readInt();
+        bitmapInfoClrUsed       = readInt();
+        bitmapInfoClrImportant  = readInt();
 
         var i:int, j:int;
         var r:int, g:int, b:int;
         var numline:int = 0;
-        if (biBitCount == 24) {
-            bmd = new BitmapData(biWidth, biHeight);
+        if (bitmapInfoBitCount == 24) {
+            bmd = new BitmapData(bitmapInfoWidth, bitmapInfoHeight);
             bmd.lock();
             numline = 0;
-            for (j = biHeight - 1; j >= 0; j--) {
+            for (j = bitmapInfoHeight - 1; j >= 0; j--) {
                 numline = 0;
-                for (i = 0; i < biWidth; i++) {
+                for (i = 0; i < bitmapInfoWidth; i++) {
                     b = readUnsignedByte();
                     g = readUnsignedByte();
                     r = readUnsignedByte();
@@ -265,7 +265,7 @@ public class BMPLoader extends EventDispatcher {
             }
             bmd.unlock();
         }
-        else if (biBitCount == 1 || biBitCount == 4 || biBitCount == 8) {
+        else if (bitmapInfoBitCount == 1 || bitmapInfoBitCount == 4 || bitmapInfoBitCount == 8) {
             var numcolors:int = bfoffBits - _crtPos / 4;
             arrayRGBQuad      = [];
             for (i = 0; i < numcolors; i++) {
@@ -277,15 +277,15 @@ public class BMPLoader extends EventDispatcher {
                 arrayRGBQuad.push(rgbObj);
             }
             var rgb8:Object;
-            bmd = new BitmapData(biWidth, biHeight);
+            bmd = new BitmapData(bitmapInfoWidth, bitmapInfoHeight);
             bmd.lock();
             numline = 0;
             var ix1:int, ix2:int, ix3:int, ix4:int, ix5:int, ix6:int, ix7:int, ix8:int, ix0:int;
-            for (j = biHeight - 1; j >= 0; j--) {
+            for (j = bitmapInfoHeight - 1; j >= 0; j--) {
                 numline = 0;
-                for (i = 0; i < biWidth;) {
+                for (i = 0; i < bitmapInfoWidth;) {
                     numline += 1;
-                    if (biBitCount == 8) {
+                    if (bitmapInfoBitCount == 8) {
                         ix1  = readUnsignedByte();
                         rgb8 = arrayRGBQuad[ix1];
                         r    = rgb8.r;
@@ -294,7 +294,7 @@ public class BMPLoader extends EventDispatcher {
                         bmd.setPixel(i, j, r << 16 | g << 8 | b);
                         i++;
                     }
-                    else if (biBitCount == 4) {
+                    else if (bitmapInfoBitCount == 4) {
                         ix1  = readUnsignedByte();
                         ix2  = ix1 >> 4;
                         ix3  = ix1 & 0x0f;
@@ -311,7 +311,7 @@ public class BMPLoader extends EventDispatcher {
                         bmd.setPixel(i, j, r << 16 | g << 8 | b);
                         i++;
                     }
-                    else if (biBitCount == 1) {
+                    else if (bitmapInfoBitCount == 1) {
                         ix0 = readUnsignedByte();
                         ix1 = ix0 >> 4 & 8;
                         ix2 = ix0 >> 4 & 4;
